@@ -21,9 +21,12 @@ ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
 
 DEMOS = {
-    "2": {"script": "ch02/simple_agent.py", "desc": "第一个 Agent 程序"},
     "2-chat": {"script": "ch02/chat_cli.py", "desc": "命令行聊天"},
+    "2-multichat": {"script": "ch02/multichat_cli.py", "desc": "多轮命令行聊天"},
+    "2-multichat-robust": {"script": "ch02/multichat_robust_cli.py", "desc": "多轮命令行聊天（try/except 异常处理与输入控制）"},
     "2-stream": {"script": "ch02/stream_chat.py", "desc": "流式输出"},
+    "2-system_promt": {"script": "ch02/system_promt.py", "desc": "系统提示词使用"},
+    "2-simple_agent": {"script": "ch02/simple_agent.py", "desc": "最小Agent 程序"},
     "3": {"script": "ch03/schemas.py", "desc": "Pydantic 结构化模型（离线）"},
     "3-plan": {"script": "ch03/study_plan_agent.py", "desc": "学习计划生成 Agent"},
 }

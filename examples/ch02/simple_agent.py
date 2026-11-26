@@ -1,46 +1,87 @@
-"""第2章 2.4 — 最小 Agent 程序（系统提示词 + 对话历史）。"""
+"""第2章 2.4.2 — 最小 Agent 程序
+具有系统提示词  + 对话历史 + 模型调用 = 命令行智能体
 
-import sys
-from pathlib import Path
+目前缺少：工具调用 ？ 知识库 ？ 任务规划？
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+已经具备Agent基础运行框架
 
-from common.llm import chat
+> **普通聊天机器人是“会说话的智能”，而 AI Agent 是“会做事的智能”——它不只是回答问题，而是真正帮你把事情办成。**
 
-SYSTEM_PROMPT = (
-    "你是一个 AI Agent 入门学习助手，回答要清晰、准确，"
-    "并尽量结合例子说明。"
+---
+
+如果你想，我可以手把手教你做一个简单的 AI Agent（比如自动查天气+发提醒），只需要几行代码或几个设置就行 😄
+"""
+
+
+
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+api_key = os.getenv('DASHSCOPE_API_KEY')
+base_url = os.getenv('DASHSCOPE_BASE_URL')
+model_name = os.getenv('DASHSCOPE_MODEL')
+
+if not api_key:
+    raise ValueError('未检测到 api_key, 请检查.env文件配置')
+
+client = OpenAI(
+        api_key = api_key,
+        base_url = base_url,
 )
 
-
-class SimpleAgent:
-    def __init__(self, system_prompt: str = SYSTEM_PROMPT):
-        self.messages: list[dict] = [{"role": "system", "content": system_prompt}]
-
-    def run(self, user_input: str) -> str:
-        self.messages.append({"role": "user", "content": user_input})
-        answer = chat(self.messages)
-        self.messages.append({"role": "assistant", "content": answer})
-        return answer
-
-    def history_count(self) -> int:
-        return len([m for m in self.messages if m["role"] != "system"])
+system_prompt = """
+你是一个AI Agent入门学习助手。
+回答要求:
+1. 表达清楚， 避免复杂术语堆砌；
+2. 优先结合例子解释概念；
+3. 回答内容要围绕用户问题展开；
+4. 不编造不存在的功能与事实。
+"""
 
 
-def main():
-    agent = SimpleAgent()
-    questions = [
-        "解释什么是 AI Agent。",
-        "它和普通聊天机器人有什么区别？",
-    ]
+messages = [{
+    'role': 'system',
+    'content': system_prompt
+}]
 
-    for q in questions:
-        print(f"\n用户: {q}")
-        answer = agent.run(q)
-        print(f"Agent: {answer}")
+print('最小Agent程序 已启动， 输入"退出"结束程序')
 
-    print(f"\n对话轮数: {agent.history_count() // 2}")
+while True:
+    user_input = input('\n用户: ').strip()
+    if user_input in ['退出', 'exit', 'quit']:
+        print('程序已结束')
+        break
+    if not user_input:
+        print('Agent: 请输入有效内容')
+        continue
 
+    messages.append({
+        'role': 'user',
+        'content': user_input
+    })
 
-if __name__ == "__main__":
-    main()
+    try:
+        stream = client.chat.completions.create(
+            model=model_name,
+            messages = messages,
+            temperature=0.3,
+            stream=True
+        )
+        print('Agent: ',end='', flush=True)
+
+        # 保存完整回答，多轮对话时候，将片段拼接到上下文，保存到message中
+        full_answer = ''
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                print(delta, end='', flush=True)
+                full_answer += delta
+        print()
+        messages.append({
+                    'role': 'assistant',
+                    'content': full_answer
+        })
+    except Exception as e:
+        print(f'\nAgent: 模型调用失败, 错误信息: {e}')

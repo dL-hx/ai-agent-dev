@@ -1,30 +1,29 @@
 """第2章 2.3.2 — 命令行聊天程序。"""
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
 
-import sys
-from pathlib import Path
+load_dotenv()
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+client = OpenAI(
+        api_key = os.getenv('DASHSCOPE_API_KEY'),
+        base_url = os.getenv('DASHSCOPE_BASE_URL')
+)
 
-from common.llm import chat, get_model
+model_name = os.getenv('DASHSCOPE_MODEL')
 
-SYSTEM_PROMPT = "你是一个专业、清晰、耐心的 AI 助手。"
-
-
-def main():
-    print(f"命令行聊天（模型: {get_model()}，输入 quit 退出）")
-    history: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
-
-    while True:
-        user_input = input("\n你: ").strip()
-        if not user_input or user_input.lower() in {"quit", "exit", "q"}:
-            print("再见！")
-            break
-
-        history.append({"role": "user", "content": user_input})
-        answer = chat(history)
-        history.append({"role": "assistant", "content": answer})
-        print(f"\nAI: {answer}")
-
-
-if __name__ == "__main__":
-    main()
+while True:
+    user_input = input('用户: ')
+    if user_input.strip() in ['退出', 'exit', 'quit']:
+        print('程序已结束')
+        break
+    response = client.chat.completions.create(
+        model = model_name,
+        messages = [
+            {'role': 'system', 'content': '你是一个专业，清晰耐心的AI助手。'},
+            {'role': 'user', 'content': user_input}
+        ],
+        temperature = 0.3
+    )
+    answer = response.choices[0].message.content
+    print(f'助手: {answer}')
