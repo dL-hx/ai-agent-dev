@@ -1,0 +1,50 @@
+2. 手写版调用（你当前的方式）
+python
+import json
+from ch03.schemas import StudyPlan
+
+def generate_plan(subject, level, days, hours_per_day, goal):
+    user_prompt = USER_PROMPT_TEMPLATE.format(
+        subject=subject,
+        level=level,
+        days=days,
+        hours_per_day=hours_per_day,
+        goal=goal,
+    )
+    raw = chat(
+        [{"role": "system", "content": SYSTEM_PROMPT},
+         {"role": "user", "content": user_prompt}],
+        temperature=0.2,
+    )
+    text = raw.strip()
+    if "```" in text:
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+    data = json.loads(text.strip())
+    return StudyPlan.model_validate(data)
+3. LCEL 版调用（对比）
+python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import PydanticOutputParser
+from ch03.schemas import StudyPlan
+
+parser = PydanticOutputParser(pydantic_object=StudyPlan)
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", SYSTEM_PROMPT),
+    ("user", USER_PROMPT_TEMPLATE),
+])
+
+chain = prompt | llm | parser
+
+def generate_plan(subject, level, days, hours_per_day, goal):
+    return chain.invoke({
+        "subject": subject,
+        "level": level,
+        "days": days,
+        "hours_per_day": hours_per_day,
+        "goal": goal,
+    })
+PydanticOutputParser 会自动把 schema 说明注入 prompt，并负责解析 + 校验，
+省掉了你手写的 markdown 清洗和 model_validate。但正如上一轮所说，解析失败时 traceback 会指向 LangChain 内部，初学者排查成本更高。

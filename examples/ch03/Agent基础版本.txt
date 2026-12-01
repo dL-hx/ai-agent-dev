@@ -1,0 +1,114 @@
+{
+  "title": "7天掌握单Agent开发、MCP与RAG入门实战计划",
+  "subject": "Agent学习",
+  "level": "有一定Python基础的前端React开发者",
+  "days": [
+    {
+      "day": 1,
+      "topic": "Agent核心概念与真实LLM调用",
+      "knowledge_points": [
+        "Agent的定义与三大核心能力（工具调用、记忆、规划）",
+        "LLM在Agent中的角色：从Chat到Agent的差异",
+        "Python环境与OpenAI兼容SDK（DashScope/OpenAI）的配置"
+      ],
+      "practice_tasks": [
+        "配置虚拟环境，安装openai、python-dotenv，跑通一次真实的chat.completions调用",
+        "写一个最小Agent骨架：接收输入 → 调用LLM → 返回结果，并打印token用量",
+        "把API key放进.env并用load_dotenv加载（类比React的.env配置）"
+      ],
+      "expected_result": "能独立跑通真实LLM调用，说清Agent与普通Chat的区别"
+    },
+    {
+      "day": 2,
+      "topic": "Prompt工程与结构化JSON输出",
+      "knowledge_points": [
+        "System/User消息分工、few-shot、输出格式约束",
+        "让模型稳定返回JSON的两种方式：prompt约束 + response_format=json_object",
+        "非法JSON的常见原因与处理（```json代码块包裹、前后说明文字）"
+      ],
+      "practice_tasks": [
+        "用system prompt约束只输出JSON，并加response_format=json_object加固",
+        "写带try/except的json.loads解析，失败时打印repr(answer)定位真实内容",
+        "用Pydantic模型把解析出的JSON校验成带类型对象"
+      ],
+      "expected_result": "能稳定拿到合法JSON，并转成带类型校验的对象"
+    },
+    {
+      "day": 3,
+      "topic": "多轮会话与上下文管理",
+      "knowledge_points": [
+        "messages数组的累积与角色（system/user/assistant/tool）",
+        "上下文窗口限制与简单压缩（截断、摘要）",
+        "会话状态外置（history的保存与加载）"
+      ],
+      "practice_tasks": [
+        "给Agent加messages累积，实现记住上一轮的连续对话",
+        "把对话历史写入本地JSON，重启后加载并继续对话",
+        "超过阈值时做压缩：保留system + 最近N轮 + 对更早内容做摘要"
+      ],
+      "expected_result": "Agent具备多轮记忆与基本上下文管理，不会因超长报错"
+    },
+    {
+      "day": 4,
+      "topic": "工具调用与MCP：从手写循环到标准化连接",
+      "knowledge_points": [
+        "Function Calling的完整循环：模型返回tool_calls → 本地执行 → 以tool消息回传 → 模型给最终回答",
+        "MCP解决的是“连接”问题，不替代Function Calling：Host先通过MCP获取工具列表，转成function calling schema喂给模型",
+        "MCP三角色：Host / Client / Server；Server暴露Tools、Resources、Prompts",
+        "MCP Python SDK v2的无状态、装饰器风格：类型注解即Schema，无需手写JSON Schema"
+      ],
+      "practice_tasks": [
+        "手写一个get_weather工具，完成Function Calling的完整循环",
+        "把同一个get_weather封装成最小MCP Server，用mcp dev在Inspector中手动调用",
+        "写一个MCP Client连接该Server，调用工具拿到结果",
+        "对比“Agent内手写循环”与“Agent通过MCP Client调用”的差异，写一句话结论"
+      ],
+      "expected_result": "理解Function Calling与MCP的层级关系；能写出最小MCP Server和Client，说清MCP带来的“工具可复用、连接标准化”价值"
+    },
+    {
+      "day": 5,
+      "topic": "RAG入门：从文档到可检索知识库",
+      "knowledge_points": [
+        "RAG链路：加载 → 切分(chunk) → 向量化 → 存储 → 检索 → 注入prompt",
+        "向量库选型（Chroma最轻量，本地即可跑）",
+        "chunk大小与top-k对召回质量的影响"
+      ],
+      "practice_tasks": [
+        "用Chroma加载一份技术文档（如LangChain官方md），完成切分+embedding入库",
+        "实现检索函数：问题 → top-3相关chunk → 拼进prompt让模型基于知识回答",
+        "对比实验：chunk=200/500、top-k=1/3 的召回差异，记录哪个更好"
+      ],
+      "expected_result": "能独立搭起可用RAG，Agent能基于本地知识库准确回答"
+    },
+    {
+      "day": 6,
+      "topic": "追问机制与reAct推理循环",
+      "knowledge_points": [
+        "追问触发条件：问题模糊/缺少关键参数时主动澄清",
+        "reAct循环：Thought → Action → Observation，让Agent显式推理",
+        "用提示词+循环控制手写reAct，不依赖重框架"
+      ],
+      "practice_tasks": [
+        "给Agent加追问逻辑：检测到模糊输入时先反问，明确后再执行工具或检索",
+        "手写reAct循环：解析模型输出中的Thought/Action，执行后拼Observation继续",
+        "用reAct跑一个两步任务（如：查天气 → 根据天气推荐穿搭）"
+      ],
+      "expected_result": "Agent具备追问澄清能力和显式的分步推理能力"
+    },
+    {
+      "day": 7,
+      "topic": "整合日：单Agent全能力实战",
+      "knowledge_points": [
+        "把工具调用、MCP连接、Memory、RAG、追问、reAct整合进一个Agent",
+        "分层结构：输入层（意图/追问）→ 工具/检索层 → 生成层",
+        "简单调试与评估：结构化日志、失败案例记录"
+      ],
+      "practice_tasks": [
+        "拼出完整Agent：能追问、能调工具（含MCP Server）、能查RAG、能多轮记忆",
+        "用FastAPI封装成/chat接口（顺带复习接口化，与第3章呼应）",
+        "准备5个典型问题做冒烟测试，记录哪些走工具、哪些走MCP、哪些走RAG、哪些触发追问"
+      ],
+      "expected_result": "拥有可演示的单Agent原型，覆盖单Agent开发、MCP连接与RAG入门核心能力"
+    }
+  ]
+}

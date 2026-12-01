@@ -1,0 +1,114 @@
+{
+  "title": "从零开发AI Agent 学习计划",
+  "subject": "AI Agent 开发",
+  "level": "有一定Python基础的前端React开发者",
+  "total_days": 7,
+  "days": [
+    {
+      "day": 1,
+      "topic": "AI Agent 基础概念与开发环境搭建",
+      "knowledge_tasks": [
+        "理解AI Agent的基本定义与核心组成（感知、决策、行动）",
+        "学习Agent与传统程序的区别",
+        "安装并配置Python开发环境（Python 3.9+、pip、virtualenv）",
+        "安装常用库：requests、json、os、logging",
+        "了解OpenAI API基本使用方式"
+      ],
+      "practice_tasks": [
+        "创建一个简单的命令行Agent，能根据用户输入返回预设回答",
+        "配置API密钥并调用OpenAI的gpt-3.5-turbo模型进行测试"
+      ],
+      "expected_result": "能够运行一个基础的AI Agent，具备简单对话能力，并掌握开发环境配置流程"
+    },
+    {
+      "day": 2,
+      "topic": "Prompt Engineering 与指令设计",
+      "knowledge_tasks": [
+        "学习Prompt工程的核心原则（清晰性、上下文、角色设定）",
+        "掌握如何设计有效提示词（Prompt Template）",
+        "理解Few-shot Prompting 和 Chain-of-Thought 提示方法",
+        "学习如何通过系统提示（System Prompt）控制Agent行为"
+      ],
+      "practice_tasks": [
+        "编写一个用于生成文章摘要的Prompt模板",
+        "设计一个角色为“技术顾问”的Agent，能回答前端开发相关问题"
+      ],
+      "expected_result": "能够独立设计高质量的Prompt，使Agent输出符合预期内容"
+    },
+    {
+      "day": 3,
+      "topic": "构建基于API的多轮对话Agent",
+      "knowledge_tasks": [
+        "理解对话状态管理的重要性",
+        "学习使用消息历史（message history）实现上下文记忆",
+        "掌握如何在Python中维护对话上下文（list of messages）",
+        "了解Token限制与长对话处理策略"
+      ],
+      "practice_tasks": [
+        "实现一个支持多轮对话的Agent，能记住用户之前的提问",
+        "添加上下文清理机制，防止消息过长导致失败"
+      ],
+      "expected_result": "完成一个可维持对话状态的Agent，具备基本上下文记忆能力"
+    },
+    {
+      "day": 4,
+      "topic": "集成工具与外部能力",
+      "knowledge_tasks": [
+        "学习Agent如何调用外部工具（如搜索、计算、文件读写）",
+        "掌握函数调用（Function Calling）机制",
+        "理解Tool Schema 的定义与使用",
+        "学习如何将外部服务封装为Agent可用工具"
+      ],
+      "practice_tasks": [
+        "实现一个能执行简单数学计算的工具函数（如加减乘除）",
+        "将该函数注册到Agent中，并让Agent根据用户请求调用"
+      ],
+      "expected_result": "Agent能够根据用户需求自动调用外部工具完成任务"
+    },
+    {
+      "day": 5,
+      "topic": "Agent工作流与任务分解",
+      "knowledge_tasks": [
+        "理解任务分解（Task Decomposition）的概念",
+        "学习如何将复杂任务拆分为子任务",
+        "掌握使用LLM进行任务规划的方法",
+        "了解Agent的思考链（Chain-of-Thought）与自我反思机制"
+      ],
+      "practice_tasks": [
+        "设计一个能帮助用户规划一周学习计划的Agent",
+        "实现任务分解逻辑，让Agent分步引导用户完成目标"
+      ],
+      "expected_result": "Agent能主动将复杂任务拆解为可执行步骤，并逐步推进"
+    },
+    {
+      "day": 6,
+      "topic": "构建可视化交互界面（前端集成）",
+      "knowledge_tasks": [
+        "学习如何将后端Agent通过API暴露给前端",
+        "掌握FastAPI或Flask搭建轻量级后端服务",
+        "理解RESTful API设计规范",
+        "学习如何在React中调用后端API并展示Agent响应"
+      ],
+      "practice_tasks": [
+        "使用FastAPI搭建一个简单的后端服务，提供Agent接口",
+        "在现有React项目中集成该接口，实现聊天界面与Agent交互"
+      ],
+      "expected_result": "成功在React前端中集成AI Agent，实现前后端联动的对话界面"
+    },
+    {
+      "day": 7,
+      "topic": "综合项目实战：构建个人智能助手",
+      "knowledge_tasks": [
+        "整合前六天所学知识，构建完整Agent系统",
+        "设计用户身份识别与个性化设置",
+        "加入错误处理与日志记录机制",
+        "学习部署初步方案（本地运行 + 简单打包）"
+      ],
+      "practice_tasks": [
+        "开发一个支持多轮对话、工具调用、任务分解的个人智能助手",
+        "在React前端中实现完整的交互界面，包含输入框、消息列表和加载状态"
+      ],
+      "expected_result": "完成一个功能完整的AI Agent项目，具备实际使用价值，达到初级开发者水平"
+    }
+  ]
+}

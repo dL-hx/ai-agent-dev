@@ -27,8 +27,12 @@ DEMOS = {
     "2-stream": {"script": "ch02/stream_chat.py", "desc": "流式输出"},
     "2-system_promt": {"script": "ch02/system_promt.py", "desc": "系统提示词使用"},
     "2-simple_agent": {"script": "ch02/simple_agent.py", "desc": "最小Agent 程序"},
-    "3": {"script": "ch03/schemas.py", "desc": "Pydantic 结构化模型（离线）"},
-    "3-plan": {"script": "ch03/study_plan_agent.py", "desc": "学习计划生成 Agent"},
+
+    "3-plan": {"script": "ch03/schemas_demo.py", "desc": "学习计划生成 Agent"},
+    "3-plan-demo": {"script": "ch03/run_study_plan.py", "desc": "学习计划生成 Agent"},
+    "3-plan-api": {"script": "ch03/study_plan_api.py", "desc": "学习计划 (创建API接口) "},
+    "3-plan-generate_structured_plan": {"script": "ch03/demo/generate_structured_plan.py", "desc": "结构化学习计划生成"},
+    "3-plan-generate_structured_plan-api": {"script": "ch03/demo/generate_structured_plan_api.py", "desc": "结构化学习计划API 接口能力"},
 }
 
 CH01_DEMOS = {
