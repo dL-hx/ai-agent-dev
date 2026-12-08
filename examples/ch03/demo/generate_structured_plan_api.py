@@ -19,7 +19,7 @@ import uuid
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from schemas import StudyPlan          # ★ 只从 schemas 引入，不再本地重定义
+from schemas import StudyPlan          # ★ 只从 schemas 引入,不再本地重定义
 
 load_dotenv()
 
@@ -34,15 +34,15 @@ client = OpenAI(
 )
 model_name = os.getenv('DASHSCOPE_MODEL')
 
-# 从 Pydantic 模型自动生成 schema，杜绝手写漂移
+# 从 Pydantic 模型自动生成 schema,杜绝手写漂移
 schema_str = json.dumps(StudyPlan.model_json_schema(), ensure_ascii=False, indent=2)
 
 system_prompt = f"""
 你是一个专业学习计划生成 Agent。
 
 输出要求：
-1. 必须返回合法 JSON，不允许输出 JSON 以外的任何解释文字
-2. 必须严格遵循下面的 JSON Schema，字段名、层级、类型必须完全一致：
+1. 必须返回合法 JSON,不允许输出 JSON 以外的任何解释文字
+2. 必须严格遵循下面的 JSON Schema,字段名、层级、类型必须完全一致：
 
 {schema_str}
 
@@ -61,7 +61,7 @@ class StudyPlanRequest(BaseModel):
 
 @app.post('/generate-plan', response_model=StudyPlan)
 def generate_plan(req: StudyPlanRequest):
-    # ★ 用 f-string 把请求参数填进去，这才是本次请求该做的事
+    # ★ 用 f-string 把请求参数填进去,这才是本次请求该做的事
     user_prompt = (
         f"请生成一份 {req.subject} 学习计划。\n"
         f"学习基础：{req.level}\n"
@@ -85,7 +85,7 @@ def generate_plan(req: StudyPlanRequest):
         parsed_json = json.loads(answer)
         study_plan = StudyPlan(**parsed_json)
         # 结构化保存数据结果
-          # ★ 用 UUID 生成唯一文件名，永不覆盖
+          # ★ 用 UUID 生成唯一文件名,永不覆盖
         plan_id = uuid.uuid4().hex
         file_path = OUTPUT_DIR / f'study_plan_{plan_id}.json'
 
@@ -98,4 +98,4 @@ def generate_plan(req: StudyPlanRequest):
             detail=f'JSON 校验失败: {e}; raw={json.dumps(parsed_json, ensure_ascii=False)}',
         )
 
-    return study_plan       # response_model 会自动 dump，不用手动 model_dump()
+    return study_plan       # response_model 会自动 dump,不用手动 model_dump()

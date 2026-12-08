@@ -5,11 +5,11 @@
 
 已经具备Agent基础运行框架
 
-> **普通聊天机器人是“会说话的智能”，而 AI Agent 是“会做事的智能”——它不只是回答问题，而是真正帮你把事情办成。**
+> **普通聊天机器人是“会说话的智能”,而 AI Agent 是“会做事的智能”——它不只是回答问题,而是真正帮你把事情办成。**
 
 ---
 
-如果你想，我可以手把手教你做一个简单的 AI Agent（比如自动查天气+发提醒），只需要几行代码或几个设置就行 😄
+如果你想,我可以手把手教你做一个简单的 AI Agent（比如自动查天气+发提醒）,只需要几行代码或几个设置就行 😄
 """
 
 
@@ -34,7 +34,7 @@ client = OpenAI(
 system_prompt = """
 你是一个AI Agent入门学习助手。
 回答要求:
-1. 表达清楚， 避免复杂术语堆砌；
+1. 表达清楚, 避免复杂术语堆砌；
 2. 优先结合例子解释概念；
 3. 回答内容要围绕用户问题展开；
 4. 不编造不存在的功能与事实。
@@ -46,7 +46,7 @@ messages = [{
     'content': system_prompt
 }]
 
-print('最小Agent程序 已启动， 输入"退出"结束程序')
+print('最小Agent程序 已启动, 输入"退出"结束程序')
 
 while True:
     user_input = input('\n用户: ').strip()
@@ -71,7 +71,7 @@ while True:
         )
         print('Agent: ',end='', flush=True)
 
-        # 保存完整回答，多轮对话时候，将片段拼接到上下文，保存到message中
+        # 保存完整回答,多轮对话时候,将片段拼接到上下文,保存到message中
         full_answer = ''
         for chunk in stream:
             delta = chunk.choices[0].delta.content

@@ -51,7 +51,7 @@ def demo_easy_rag():
     collection = client.get_or_create_collection(name = 'book_notes')
     collection.add(
         documents=[
-            'AI Agent 由大模型，工具，记忆，规划组成',
+            'AI Agent 由大模型,工具,记忆,规划组成',
             'RAG 可以让大模型基于外部文档回答问题'
         ],
         ids = ['doc1', 'doc2']

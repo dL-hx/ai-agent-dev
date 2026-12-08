@@ -46,5 +46,5 @@ def generate_plan(subject, level, days, hours_per_day, goal):
         "hours_per_day": hours_per_day,
         "goal": goal,
     })
-PydanticOutputParser 会自动把 schema 说明注入 prompt，并负责解析 + 校验，
-省掉了你手写的 markdown 清洗和 model_validate。但正如上一轮所说，解析失败时 traceback 会指向 LangChain 内部，初学者排查成本更高。
+PydanticOutputParser 会自动把 schema 说明注入 prompt,并负责解析 + 校验,
+省掉了你手写的 markdown 清洗和 model_validate。但正如上一轮所说,解析失败时 traceback 会指向 LangChain 内部,初学者排查成本更高。

@@ -1,0 +1,94 @@
+追问进阶
+
+一、 为什么可以自动生成？
+大模型根本不认识你的 Python 代码,它只认你发给它的 JSON Schema。
+Python 是强类型语言,且函数本身自带 __doc__（文档字符串）,我们可以直接用代码读取函数的签名、类型注解和文档,把它们翻译成 JSON 格式。
+
+你可以试试在 Python 里跑一下这段代码,看看自动提取的效果：
+
+python
+import inspect
+import json
+
+def read_local_text_file(path: str) -> dict:
+    """
+    读取本地UTF-8编码的文本文件内容,适合于用户要求查看,总结或分析某个TXT文件的场景
+    """
+    pass
+
+# 自动生成 Schema
+def generate_tool_schema(func):
+    sig = inspect.signature(func)
+    doc = inspect.getdoc(func) or ""
+    
+    properties = {}
+    required = []
+    
+    # 解析参数类型
+    for name, param in sig.parameters.items():
+        param_type = "string" # 默认字符串
+        if param.annotation == int: param_type = "integer"
+        elif param.annotation == bool: param_type = "boolean"
+        
+        properties[name] = {
+            "type": param_type,
+            "description": f"参数 {name}" # 进阶版可以用正则从doc里抠出来
+        }
+        required.append(name)
+        
+    return {
+        "type": "function",
+        "function": {
+            "name": func.__name__,
+            "description": doc,  # 直接拿函数的 docstring 当描述
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": required
+            }
+        }
+    }
+
+print(json.dumps(generate_tool_schema(read_local_text_file), indent=2, ensure_ascii=False))
+运行结果会发现,它自动生成了和教材里几乎一模一样的 Schema。这就叫“单一事实来源（Single Source of Truth）”——函数的代码就是唯一的事实,Schema 只是它的影子。
+
+二、 工业界怎么自动生成？（四条进化路线）
+1. 使用 Pydantic （类似你之前学的 FastAPI）
+Pydantic 是 Python 数据校验的行业标准。你只要定义好一个类,它可以极其精确地生成 JSON Schema。
+
+python
+from pydantic import BaseModel, Field
+
+class ReadFileArgs(BaseModel):
+    path: str = Field(..., description="需要读取的本地文本文件路径,例如data/note.txt")
+
+# 自动生成 schema
+schema = ReadFileArgs.model_json_schema()
+FastAPI 就是靠它自动生成 OpenAPI 文档的。教材后续讲到更复杂的工具时,大概率会引入 Pydantic。
+
+2. 使用装饰器（LangChain / OpenAI 官方 SDK）
+现在主流的 Agent 框架,都提供了极其优雅的 @tool 装饰器：
+
+python
+from langchain_core.tools import tool
+
+@tool
+def read_local_text_file(path: str) -> dict:
+    """读取本地UTF-8编码的文本文件内容,适合于用户要求查看,总结或分析某个TXT文件的场景"""
+    # ... 代码 ...
+一旦加上 @tool,LangChain 就会在底层自动解析你的类型注解和 Docstring,帮你生成完美无缺的 JSON Schema。你只需要管业务逻辑,不用管 Schema。
+
+3. 自动生成 OpenAPI 转 Schema
+结合你上一节学的 FastAPI：
+你写好了 @app.post('/tools/calculator-add'),FastAPI 会自动暴露一个 /openapi.json。
+你可以直接下载这个 JSON,用个小脚本转换一下,直接作为 tools 传给大模型。
+这达到了最高境界：工具独立部署成微服务,Agent 只需要拉取服务的 OpenAPI 文档,就能自动学会调用它,也就是上一轮提到的 MCP（Model Context Protocol）的核心思想。
+
+三、 学习建议
+看懂手写：知道 description 为什么重要（它是给模型的提示词）,知道 type 为什么必须是 object,知道 required 的作用。
+
+坚决不手写：自己写代码时,哪怕是自己写个 generate_schema() 函数,也别手动去拼那么长一串 JSON 字典。
+
+进阶：看看你接下来的教材会不会引入框架（比如 LangChain）,或者直接跳到 Pydantic 的自动生成。如果教材一直让你手动拼 JSON,那说明教材确实偏底层原理演示。
+
+顺便提醒：你可以把教材里那个 description 的拼写错误当作一个非常好的教学案例——“这就是为什么我们要用程序自动生成 Schema,因为人一定会写错。”

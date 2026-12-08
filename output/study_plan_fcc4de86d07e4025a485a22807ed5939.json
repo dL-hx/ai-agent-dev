@@ -15,10 +15,10 @@
         "了解OpenAI API基本使用方式"
       ],
       "practice_tasks": [
-        "创建一个简单的命令行Agent，能根据用户输入返回预设回答",
+        "创建一个简单的命令行Agent,能根据用户输入返回预设回答",
         "配置API密钥并调用OpenAI的gpt-3.5-turbo模型进行测试"
       ],
-      "expected_result": "能够运行一个基础的AI Agent，具备简单对话能力，并掌握开发环境配置流程"
+      "expected_result": "能够运行一个基础的AI Agent,具备简单对话能力,并掌握开发环境配置流程"
     },
     {
       "day": 2,
@@ -31,9 +31,9 @@
       ],
       "practice_tasks": [
         "编写一个用于生成文章摘要的Prompt模板",
-        "设计一个角色为“技术顾问”的Agent，能回答前端开发相关问题"
+        "设计一个角色为“技术顾问”的Agent,能回答前端开发相关问题"
       ],
-      "expected_result": "能够独立设计高质量的Prompt，使Agent输出符合预期内容"
+      "expected_result": "能够独立设计高质量的Prompt,使Agent输出符合预期内容"
     },
     {
       "day": 3,
@@ -45,10 +45,10 @@
         "了解Token限制与长对话处理策略"
       ],
       "practice_tasks": [
-        "实现一个支持多轮对话的Agent，能记住用户之前的提问",
-        "添加上下文清理机制，防止消息过长导致失败"
+        "实现一个支持多轮对话的Agent,能记住用户之前的提问",
+        "添加上下文清理机制,防止消息过长导致失败"
       ],
-      "expected_result": "完成一个可维持对话状态的Agent，具备基本上下文记忆能力"
+      "expected_result": "完成一个可维持对话状态的Agent,具备基本上下文记忆能力"
     },
     {
       "day": 4,
@@ -61,7 +61,7 @@
       ],
       "practice_tasks": [
         "实现一个能执行简单数学计算的工具函数（如加减乘除）",
-        "将该函数注册到Agent中，并让Agent根据用户请求调用"
+        "将该函数注册到Agent中,并让Agent根据用户请求调用"
       ],
       "expected_result": "Agent能够根据用户需求自动调用外部工具完成任务"
     },
@@ -76,9 +76,9 @@
       ],
       "practice_tasks": [
         "设计一个能帮助用户规划一周学习计划的Agent",
-        "实现任务分解逻辑，让Agent分步引导用户完成目标"
+        "实现任务分解逻辑,让Agent分步引导用户完成目标"
       ],
-      "expected_result": "Agent能主动将复杂任务拆解为可执行步骤，并逐步推进"
+      "expected_result": "Agent能主动将复杂任务拆解为可执行步骤,并逐步推进"
     },
     {
       "day": 6,
@@ -90,25 +90,25 @@
         "学习如何在React中调用后端API并展示Agent响应"
       ],
       "practice_tasks": [
-        "使用FastAPI搭建一个简单的后端服务，提供Agent接口",
-        "在现有React项目中集成该接口，实现聊天界面与Agent交互"
+        "使用FastAPI搭建一个简单的后端服务,提供Agent接口",
+        "在现有React项目中集成该接口,实现聊天界面与Agent交互"
       ],
-      "expected_result": "成功在React前端中集成AI Agent，实现前后端联动的对话界面"
+      "expected_result": "成功在React前端中集成AI Agent,实现前后端联动的对话界面"
     },
     {
       "day": 7,
       "topic": "综合项目实战：构建个人智能助手",
       "knowledge_tasks": [
-        "整合前六天所学知识，构建完整Agent系统",
+        "整合前六天所学知识,构建完整Agent系统",
         "设计用户身份识别与个性化设置",
         "加入错误处理与日志记录机制",
         "学习部署初步方案（本地运行 + 简单打包）"
       ],
       "practice_tasks": [
         "开发一个支持多轮对话、工具调用、任务分解的个人智能助手",
-        "在React前端中实现完整的交互界面，包含输入框、消息列表和加载状态"
+        "在React前端中实现完整的交互界面,包含输入框、消息列表和加载状态"
       ],
-      "expected_result": "完成一个功能完整的AI Agent项目，具备实际使用价值，达到初级开发者水平"
+      "expected_result": "完成一个功能完整的AI Agent项目,具备实际使用价值,达到初级开发者水平"
     }
   ]
 }

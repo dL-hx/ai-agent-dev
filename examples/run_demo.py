@@ -33,6 +33,33 @@ DEMOS = {
     "3-plan-api": {"script": "ch03/study_plan_api.py", "desc": "学习计划 (创建API接口) "},
     "3-plan-generate_structured_plan": {"script": "ch03/demo/generate_structured_plan.py", "desc": "结构化学习计划生成"},
     "3-plan-generate_structured_plan-api": {"script": "ch03/demo/generate_structured_plan_api.py", "desc": "结构化学习计划API 接口能力"},
+
+    "4-tool-call": {"script": "ch04/tool_call_demo.py", "desc": "工具调用 demo"},
+    "4-tool_api": {"script": "ch04/tool_api.py", "desc": "工具封装API接口"},
+    "4-tool_naming": {"script": "ch04/tool_naming_demo.py", "desc": "工具名称,描述与参数理解"},
+    "4-file_tool_agent": {"script": "ch04/file_tool_agent.py", "desc": "文件读取工具接入大模型调用 Agent"},
+    "4-calculator_agent": {"script": "ch04\calculator_agent\calculator_agent.py", "desc": "计算器工具Agent"},
+    "4-datetime_agent": {"script": "ch04\datetime_agent\datetime_agent.py", "desc": "时间日期Agent"},
+    "4-file_agent": {"script": "ch04\file_agent\file_agent.py", "desc": "文件读取工具 Agent"},
+    "4-db_agent": {"script": "ch04\db_agent\db_agent.py", "desc": "数据库查询Agent"},
+
+    '4-safe_file_tool': {"script": "ch04\safe_file_tool\safe_file_tool.py", "desc": "工具的调用控制"},
+    '4-safe_file_tool_log': {"script": "ch04\safe_file_tool\safe_file_tool_log.py", "desc": "工具的日志记录"},
+    "4-multi_tool_agent": {"script": "ch04/multi_tool_agent/multi_tool_agent.py", "desc": "Agent多工具协同 实战"},
+    "4-en_multi_tool_agent": {"script": "ch04/multi_tool_agent/en_multi_tool_agent.py", "desc": "Agent多工具协同-增加工具调用上限与异常兜底"},
+    "4-api_server": {"script": "ch04/multi_tool_agent/api_server.py", "desc": "Agent多工具协同-封装api服务"},
+
+
+    # "5": {"script": "ch05/document_parser.py", "mock": True, "desc": "文档切分"},
+    # "5-rag": {"script": "ch05/rag_agent.py", "mock": False, "desc": "RAG 问答 Agent"},
+    # "6": {"script": "ch06/memory_agent.py", "mock": False, "desc": "带记忆学习助手"},
+    # "7": {"script": "ch07/report_workflow.py", "mock": True, "desc": "报告工作流"},
+    # "8": {"script": "ch08/multi_agent_research.py", "mock": True, "desc": "多 Agent 协作"},
+    # "9": {"script": "ch09/autonomous_planner.py", "mock": True, "desc": "自主任务规划"},
+    # "10": {"script": "ch10/agent_service.py", "mock": False, "desc": "FastAPI 服务（需 uvicorn）"},
+    # "11": {"script": "ch11/knowledge_base_agent.py", "mock": False, "desc": "个人知识库 Agent"},
+    # "12": {"script": "ch12/research_system.py", "mock": True, "desc": "多 Agent 调研系统"},
+
 }
 
 CH01_DEMOS = {
@@ -54,7 +81,7 @@ CH01_DEMOS = {
 
 def main():
     parser = argparse.ArgumentParser(description="运行各章示例")
-    parser.add_argument("chapter", nargs="?", help="示例编号，如 1、2-chat、3-plan")
+    parser.add_argument("chapter", nargs="?", help="示例编号,如 1、2-chat、3-plan")
     parser.add_argument("--list", action="store_true", help="列出所有示例")
     args = parser.parse_args()
 
@@ -74,7 +101,7 @@ def main():
         return
 
     if args.chapter not in DEMOS:
-        print(f"未知示例: {args.chapter}，使用 --list 查看")
+        print(f"未知示例: {args.chapter},使用 --list 查看")
         sys.exit(1)
 
     info = DEMOS[args.chapter]

@@ -14,7 +14,7 @@ Agent输出: ```json
       ],
       "practice_tasks": [
         "安装Python和相关依赖包（requests, openai, langchain）",
-        "编写一个简单的Hello World Agent，使用OpenAI API返回固定响应"
+        "编写一个简单的Hello World Agent,使用OpenAI API返回固定响应"
       ],
       "expected_result": "成功运行一个能调用OpenAI API并返回简单回复的Python脚本"
     },
@@ -28,9 +28,9 @@ Agent输出: ```json
       ],
       "practice_tasks": [
         "使用LangChain构建一个基于GPT-3.5的问答Agent",
-        "自定义一个Prompt模板，实现对用户输入问题的结构化处理"
+        "自定义一个Prompt模板,实现对用户输入问题的结构化处理"
       ],
-      "expected_result": "完成一个可交互的本地问答Agent，能根据用户输入生成合理回答"
+      "expected_result": "完成一个可交互的本地问答Agent,能根据用户输入生成合理回答"
     },
     {
       "day": 3,
@@ -41,10 +41,10 @@ Agent输出: ```json
         "如何持久化对话历史"
       ],
       "practice_tasks": [
-        "在已有Agent中加入ConversationBufferMemory，实现上下文记忆",
-        "将对话历史保存到本地JSON文件，并在重启后加载"
+        "在已有Agent中加入ConversationBufferMemory,实现上下文记忆",
+        "将对话历史保存到本地JSON文件,并在重启后加载"
       ],
-      "expected_result": "Agent能记住之前的对话内容，并在后续提问中正确引用"
+      "expected_result": "Agent能记住之前的对话内容,并在后续提问中正确引用"
     },
     {
       "day": 4,
@@ -56,9 +56,9 @@ Agent输出: ```json
       ],
       "practice_tasks": [
         "创建一个获取当前时间的自定义工具函数并注册到Agent",
-        "集成Google搜索工具，让Agent能查询实时信息"
+        "集成Google搜索工具,让Agent能查询实时信息"
       ],
-      "expected_result": "Agent能调用外部工具完成任务，如获取时间或搜索网络信息"
+      "expected_result": "Agent能调用外部工具完成任务,如获取时间或搜索网络信息"
     },
     {
       "day": 5,
@@ -69,8 +69,8 @@ Agent输出: ```json
         "Agent思考链（Chain-of-Thought）的应用"
       ],
       "practice_tasks": [
-        "实现一个基于ReAct模式的Agent，解决一个分步推理问题（如计算两个数的乘积并解释过程）",
-        "添加反思机制，让Agent评估自身输出合理性"
+        "实现一个基于ReAct模式的Agent,解决一个分步推理问题（如计算两个数的乘积并解释过程）",
+        "添加反思机制,让Agent评估自身输出合理性"
       ],
       "expected_result": "Agent能按步骤分解任务并自我评估输出质量"
     },
@@ -83,8 +83,8 @@ Agent输出: ```json
         "角色分工与职责划分"
       ],
       "practice_tasks": [
-        "设计两个Agent：一个负责分析问题，一个负责生成答案",
-        "编写两个独立的Agent类，通过字符串传递信息进行协作"
+        "设计两个Agent：一个负责分析问题,一个负责生成答案",
+        "编写两个独立的Agent类,通过字符串传递信息进行协作"
       ],
       "expected_result": "两个Agent能按角色分工协作完成一个简单任务"
     },
@@ -100,7 +100,7 @@ Agent输出: ```json
         "使用Python Queue模块实现两个Agent之间的消息传递",
         "模拟一个“任务分配-执行-反馈”流程"
       ],
-      "expected_result": "两个Agent能通过消息队列完成任务流转，具备基本通信能力"
+      "expected_result": "两个Agent能通过消息队列完成任务流转,具备基本通信能力"
     },
     {
       "day": 8,
@@ -112,9 +112,9 @@ Agent输出: ```json
       ],
       "practice_tasks": [
         "为三个不同角色的Agent（Manager、Coder、Tester）设置不同的权限",
-        "实现一个权限检查函数，防止低权限Agent执行高权限操作"
+        "实现一个权限检查函数,防止低权限Agent执行高权限操作"
       ],
-      "expected_result": "系统能根据角色限制操作，确保安全协作"
+      "expected_result": "系统能根据角色限制操作,确保安全协作"
     },
     {
       "day": 9,
@@ -125,7 +125,7 @@ Agent输出: ```json
         "使用状态机管理多Agent生命周期"
       ],
       "practice_tasks": [
-        "构建一个任务调度器，支持任务入队、优先级排序和自动分配",
+        "构建一个任务调度器,支持任务入队、优先级排序和自动分配",
         "为每个Agent添加状态字段（idle, working, completed）"
       ],
       "expected_result": "多Agent系统能自动分配任务并跟踪执行状态"
@@ -156,7 +156,7 @@ Agent输出: ```json
         "使用FastAPI封装一个可接收用户输入并返回Agent响应的API端点",
         "添加输入校验和错误处理机制"
       ],
-      "expected_result": "成功部署一个可对外提供服务的Agent API，支持POST请求"
+      "expected_result": "成功部署一个可对外提供服务的Agent API,支持POST请求"
     },
     {
       "day": 12,
@@ -167,10 +167,10 @@ Agent输出: ```json
         "请求路由与负载均衡设计"
       ],
       "practice_tasks": [
-        "将第6天的两个Agent接入FastAPI，通过API触发协作流程",
-        "实现一个统一入口API，根据请求内容分发给不同角色的Agent"
+        "将第6天的两个Agent接入FastAPI,通过API触发协作流程",
+        "实现一个统一入口API,根据请求内容分发给不同角色的Agent"
       ],
-      "expected_result": "通过API调用可触发多Agent协作流程，系统具备可扩展性"
+      "expected_result": "通过API调用可触发多Agent协作流程,系统具备可扩展性"
     },
     {
       "day": 13,
@@ -182,9 +182,9 @@ Agent输出: ```json
       ],
       "practice_tasks": [
         "将Agent的Prompt模板、工具列表等配置提取到外部YAML文件",
-        "使用Git提交两次版本变更，模拟一次回滚操作"
+        "使用Git提交两次版本变更,模拟一次回滚操作"
       ],
-      "expected_result": "Agent配置与代码分离，支持版本管理和灵活更新"
+      "expected_result": "Agent配置与代码分离,支持版本管理和灵活更新"
     },
     {
       "day": 14,
@@ -209,11 +209,11 @@ Agent输出: ```json
         "学习成果复盘与下一步建议"
       ],
       "practice_tasks": [
-        "将所有模块打包成一个可运行的项目，包含API、多Agent、配置、日志",
+        "将所有模块打包成一个可运行的项目,包含API、多Agent、配置、日志",
         "使用Dockerfile构建镜像并运行容器化版本",
-        "撰写一份学习总结报告，列出掌握技能与待提升方向"
+        "撰写一份学习总结报告,列出掌握技能与待提升方向"
       ],
-      "expected_result": "完成一个可运行的多Agent LLMOPS平台原型，具备部署与演示能力"
+      "expected_result": "完成一个可运行的多Agent LLMOPS平台原型,具备部署与演示能力"
     }
   ]
 }

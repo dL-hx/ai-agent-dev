@@ -20,7 +20,7 @@ while True:
     response = client.chat.completions.create(
         model = model_name,
         messages = [
-            {'role': 'system', 'content': '你是一个专业，清晰耐心的AI助手。'},
+            {'role': 'system', 'content': '你是一个专业,清晰耐心的AI助手。'},
             {'role': 'user', 'content': user_input}
         ],
         temperature = 0.3

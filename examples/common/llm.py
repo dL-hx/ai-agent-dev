@@ -1,6 +1,6 @@
-"""大模型调用封装，各章示例复用。
+"""大模型调用封装,各章示例复用。
 
-优先读取当前项目的 DASHSCOPE_* 变量，同时兼容 OPENAI_* 形式的配置。
+优先读取当前项目的 DASHSCOPE_* 变量,同时兼容 OPENAI_* 形式的配置。
 """
 
 from __future__ import annotations
