@@ -58,6 +58,9 @@ DEMOS = {
     "5-faiss_demo": {"script": "ch05/faiss_demo.py", "mock": True, "desc": "faiss_demo安装初始化"},
     "5-chunk_setting": {"script": "ch05/chunk_setting.py", "mock": True, "desc": "chunk大小设置"},
     "5-pdf_agent": {"script": "ch05/pdf_agent/pdf_agent.py", "mock": True, "desc": "pdf问答问答Agent实现"},
+    "5-rag_agent": {"script": "ch05/rag_agent.py", "mock": True, "desc": "rag Agent实现"},
+    "5-en_rag_agent": {"script": "ch05/en_rag_agent.py", "mock": True, "desc": "工程写法 rag Agent实现"},
+    "5-rag_agent_pro": {"script": "ch05/rag_agent_pro.py", "mock": True, "desc": "rag_agent_pro.py"},
 
     
     # "5": {"script": "ch05/document_parser.py", "mock": True, "desc": "文档切分"},
