@@ -1,0 +1,49 @@
+二、MCP 是什么？该在第几章学？
+MCP（Model Context Protocol） 是 Anthropic（Claude的母公司）推出的一个标准协议。
+大白话解释：它就像是 AI 界的 “USB 接口标准”。以前，你想给 Agent 接一个本地文件读取工具，你要自己写 Python 函数；你想接一个数据库，又要自己写。有了 MCP，别人（甚至其他软件）写好的工具服务，只要符合这个 USB 标准，你的 Agent 直接插上就能用，不用重写底层代码。
+
+我强烈建议你在学完【第7章 工作流】或【第10章 部署与调试】之后，再单独去学 MCP。
+
+为什么现在不学？ 因为你现在连单体 Agent 的工具调度都还在摸索，MCP 会引入大量的“外部进程通讯”概念（比如 Stdio、SSE 传输），这会严重干扰你对核心逻辑的理解。
+
+什么时候最合适？ 当你的系统准备接入大量外部系统（比如公司内部的 ERP、Jira、本地电脑里的各种软件）时，你会发现手写 TOOL_MAP 太累了，这时候 MCP 的威力就显现出来了。
+
+三、如何把 MCP “极简化”地接入你的 100 行系统？
+如果你现在就想尝尝鲜，千万别去看官方那些复杂的 SDK 代码。用你现有的 100 行代码，只需要 3 步 就能完美接入。
+
+你只要把 MCP 看作是一个“能自动帮你生成工具列表、并帮你执行工具的超级外挂”。
+
+第 1 步：启动一个 MCP Server
+假设你现在有一个现成的 MCP Server（比如一个能读取本地文件系统的 MCP Server）。你只需要在你的电脑上用命令跑起它（它会在后台作为一个独立进程运行）。
+
+第 2 步：写一个超级简单的客户端拉取工具
+在你的代码里，写一段初始化逻辑：连接这个 MCP Server，问它：“你有哪些工具？”
+MCP Server 会返回一个标准的 JSON 列表（恰好就是你需要的大模型 schema 格式）。
+
+python
+# 伪代码，用你最熟悉的列表操作
+mcp_tool_schemas = mcp_client.get_tools() # 拉取回来： [{'type': 'function', 'function': {'name': 'read_file', ...}}]
+
+# 把你的本地工具和 MCP 工具合并！
+tool_schemas.extend(mcp_tool_schemas)
+第 3 步：在你的 TOOL_MAP 里加一行映射
+你的 100 行代码里，执行工具是这么写的：tool_result = tool_func(**tool_args)。
+对于 MCP 工具，你不需要写具体的 read_file 函数，你只需要写一个通用的转发函数：
+
+python
+def call_mcp_tool(tool_name, arguments):
+    # 不去执行本地代码，而是把名字和参数发给 MCP Server，让它去执行
+    return mcp_client.call_tool(tool_name, arguments)
+
+# 把 MCP 工具名，统一指向这个转发函数
+TOOL_MAP["mcp_read_file"] = call_mcp_tool
+TOOLS["mcp_read_file"] = call_mcp_tool
+看到了吗？
+你的 for 循环、你的 parse_and_validate、你的 MAX_TURNS 一行代码都不用改！模型依然像往常一样返回 tool_calls，你的代码依然按 tool_call_id 去执行，只不过底层从“调用本地 Python 函数”变成了“通过 MCP 协议让外部程序去干”。
+
+给你的学习路线建议：
+按部就班往下看：先啃第 5 章（RAG），把知识库当成一个 search_knowledge(query) 工具加进去。你会发现你的 Agent 突然变聪明了，能回答私有问题了。
+
+到第 6 章（记忆）时：看看书上是怎么把 messages 存到数据库里的。你会发现，你之前觉得复杂的“会话管理”，其实也就是把 messages 列表序列化存进 Redis 或 MySQL 而已。
+
+等你把前 7 章都跑通，再回头来看 MCP：这时候你只需要花半天时间，就能把 MCP 丝滑地塞进你的 TOOL_MAP 里。到时候你可以骄傲地说：“无论它什么协议，在我这里不过是一个工具而已。”

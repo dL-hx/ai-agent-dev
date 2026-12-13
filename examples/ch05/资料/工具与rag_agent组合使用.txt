@@ -1,0 +1,186 @@
+"""
+Agentic RAG 实战：把知识库检索封装成 Agent 的工具
+"""
+
+import os
+import json
+import faiss
+import numpy as np
+from dotenv import load_dotenv
+from openai import OpenAI
+from sentence_transformers import SentenceTransformer
+
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    base_url=os.getenv('DASHSCOPE_BASE_URL')
+)
+model_name = os.getenv('DASHSCOPE_MODEL')
+
+# ==========================================
+# 1. 初始化本地知识库 (RAG 底座)
+# ==========================================
+print("正在加载 Embedding 模型和知识库...")
+embed_model = SentenceTransformer('BAAI/bge-small-zh-v1.5')
+
+# 模拟你的个人知识库
+chunks = [
+    'AI Agent 是一种能够理解任务目标， 调用工具并完成任务的软件系统。',
+    'RAG可以让大模型在回答问题前先检索外部知识库。',
+    '文本切分能够把长文本拆成多个较短的片段，便于后续向量化和检索。'
+]
+chunk_embeddings = embed_model.encode(chunks)
+dimension = chunk_embeddings.shape[1]
+faiss_index = faiss.IndexFlatL2(dimension)
+faiss_index.add(np.array(chunk_embeddings).astype('float32'))
+print("知识库加载完成！\n")
+
+
+# ==========================================
+# 2. 定义工具的具体实现逻辑
+# ==========================================
+def search_knowledge_base(query: str) -> dict:
+    """RAG 检索工具：去向量库搜资料"""
+    query_embedding = embed_model.encode([query])
+    distance, indices = faiss_index.search(np.array(query_embedding).astype('float32'), k=1)
+    
+    # 取出最相似的那一段
+    best_idx = indices[0][0]
+    best_chunk = chunks[best_idx]
+    
+    # 把检索结果返回给大模型
+    return {"success": True, "content": best_chunk}
+
+def calculator_add(a: float, b: float) -> dict:
+    """普通的算数工具"""
+    return {"success": True, "result": a + b}
+
+
+# ==========================================
+# 3. 注册工具 Schema（告诉模型有哪些工具可用）
+# ==========================================
+TOOLS = {
+    "search_knowledge_base": search_knowledge_base,
+    "calculator_add": calculator_add
+}
+
+tool_schemas = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_knowledge_base",
+            "description": "当用户询问 AI Agent、RAG 或文本切分等专业知识时，必须调用此工具检索知识库。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "用户的查询问题"}
+                },
+                "required": ["query"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculator_add",
+            "description": "计算两个数字相加的结果",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "a": {"type": "number", "description": "第一个数字"},
+                    "b": {"type": "number", "description": "第二个数字"}
+                },
+                "required": ["a", "b"]
+            }
+        }
+    }
+]
+
+TOOL_PARAMS = {t["function"]["name"]: t["function"]["parameters"] for t in tool_schemas}
+
+
+# ==========================================
+# 4. Agent 核心循环（一行未改！）
+# ==========================================
+def parse_and_validate(tool_name, raw_args):
+    params = TOOL_PARAMS.get(tool_name)
+    if not params:
+        return None, f"未知工具：{tool_name}"
+    try:
+        args = json.loads(raw_args) if raw_args and raw_args.strip() else {}
+    except json.JSONDecodeError as e:
+        return None, f"参数不是合法 JSON：{e}"
+    required = params.get("required", [])
+    missing = [k for k in required if k not in args]
+    if missing:
+        return None, f"缺少必填参数：{missing}"
+    return args, None
+
+
+def run_agent(messages: list) -> tuple[str, list]:
+    MAX_TURNS = 5
+    for turn in range(1, MAX_TURNS + 1):
+        print(f"\n--- 第 {turn} 轮请求模型 ---")
+        try:
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=messages,
+                tools=tool_schemas,
+                tool_choice='auto'
+            )
+        except Exception as e:
+            return f"调用模型失败：{e}", messages
+
+        message = response.choices[0].message
+
+        # 没有工具调用，结束
+        if not message.tool_calls:
+            messages.append(message)
+            return message.content or "任务完成", messages
+
+        # 有工具调用
+        print(f"模型决定调用 {len(message.tool_calls)} 个工具")
+        messages.append(message)
+
+        for tool_call in message.tool_calls:
+            tool_name = tool_call.function.name
+            raw_args = tool_call.function.arguments
+            
+            tool_args, err = parse_and_validate(tool_name, raw_args)
+            
+            if err:
+                tool_result = {"success": False, "error": err}
+            else:
+                tool_func = TOOLS.get(tool_name)
+                try:
+                    print(f"[{tool_name}] 执行中，参数：{tool_args}")
+                    tool_result = tool_func(**tool_args)
+                    print(f"[{tool_name}] 执行结果：{tool_result}")
+                except Exception as e:
+                    tool_result = {"success": False, "error": f"工具内部异常：{e}"}
+
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": json.dumps(tool_result, ensure_ascii=False)
+            })
+            
+    return "工具调用次数已达上限，任务未能彻底完成。", messages
+
+
+# ==========================================
+# 5. 运行入口：测试 Agentic RAG 的威力
+# ==========================================
+if __name__ == "__main__":
+    # 我们问一个复合问题：既需要查内部知识库，又需要算数
+    chat_messages = [
+        {'role': 'system', 'content': '你是一个个人助理Agent。'},
+        {'role': 'user', 'content': '什么是 RAG？另外帮我算一下 23 加 58 等于多少。'}
+    ]
+
+    answer, _ = run_agent(chat_messages)
+    
+    print("\n" + "="*30)
+    print("Agent 最终回答：")
+    print(answer)

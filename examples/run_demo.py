@@ -50,6 +50,16 @@ DEMOS = {
     "4-api_server": {"script": "ch04/multi_tool_agent/api_server.py", "desc": "Agent多工具协同-封装api服务"},
 
 
+    "5": {"script": "ch05/document_parser.py", "mock": True, "desc": "文档切分"},
+    "5-build_chunks": {"script": "ch05/build_chunks.py", "mock": True, "desc": "结构化切分结果"},
+    "5-document_api": {"script": "ch05/document_api.py", "mock": True, "desc": "文档解析接口调用能力"},
+    "5-manu_cos_thea": {"script": "ch05/manu_cos_thea.py", "mock": True, "desc": "手写余弦相似度"},
+    "5-embedding_rag": {"script": "ch05/embedding_rag.py", "mock": True, "desc": "emabedding向量检索对比手写相似度"},
+    "5-faiss_demo": {"script": "ch05/faiss_demo.py", "mock": True, "desc": "faiss_demo安装初始化"},
+    "5-chunk_setting": {"script": "ch05/chunk_setting.py", "mock": True, "desc": "chunk大小设置"},
+    "5-pdf_agent": {"script": "ch05/pdf_agent/pdf_agent.py", "mock": True, "desc": "pdf问答问答Agent实现"},
+
+    
     # "5": {"script": "ch05/document_parser.py", "mock": True, "desc": "文档切分"},
     # "5-rag": {"script": "ch05/rag_agent.py", "mock": False, "desc": "RAG 问答 Agent"},
     # "6": {"script": "ch06/memory_agent.py", "mock": False, "desc": "带记忆学习助手"},

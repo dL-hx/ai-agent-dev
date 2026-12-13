@@ -1,0 +1,11 @@
+
+让大模型先从外部知识库中检索相关内容，再结合检索结果---生成回答
+
+# 1. 设置镜像环境变量（PowerShell 语法）
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+
+# 2. 验证变量是否生效（应该输出 https://hf-mirror.com）
+echo $env:HF_ENDPOINT
+
+# 3. 在同一个终端里，立即运行你的脚本
+python examples\ch05\rag_agent.py

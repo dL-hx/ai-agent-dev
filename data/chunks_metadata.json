@@ -1,0 +1,12 @@
+[
+  {
+    "chunk_id": "chunk_1",
+    "source": "data/agent_notes.txt",
+    "content": "AI Agent 是一种能够理解任务目标， 调用工具并完成任务的软件系统。 \nRAG 可以让大模型在回答问题前先检索外部知识库。 \nEmbedding 用于将文本转换成向量表示。"
+  },
+  {
+    "chunk_id": "chunk_2",
+    "source": "data/agent_notes.txt",
+    "content": "本转换成向量表示。"
+  }
+]
