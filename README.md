@@ -2,6 +2,11 @@
 
 本项目按《从零开发 AI Agent》配套源代码的组织方式重构：第一天的手写代码原样保留,只把位置移到 `examples/ch01/`,内容未做任何修改；第 2、3 章为新增示例。
 
+## 导出.venv环境依赖,运行 生成一个包含完整依赖树的  
+```shell
+$   python -m pipdeptree --depth 0 --freeze > requirements.in
+$   python -m piptools compile requirements.in -o requirements.txt
+```
 ## 目录结构
 
 ```

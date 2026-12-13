@@ -61,6 +61,7 @@ DEMOS = {
     "5-rag_agent": {"script": "ch05/rag_agent.py", "mock": True, "desc": "rag Agent实现"},
     "5-en_rag_agent": {"script": "ch05/en_rag_agent.py", "mock": True, "desc": "工程写法 rag Agent实现"},
     "5-rag_agent_pro": {"script": "ch05/rag_agent_pro.py", "mock": True, "desc": "rag_agent_pro.py"},
+    "5-strem_rag_tool_agent": {"script": "ch05/strem_rag_tool_agent/strem_rag_tool_agent.py", "mock": True, "desc": "融合了rag 和工具调用的版本实现"},
 
     
     # "5": {"script": "ch05/document_parser.py", "mock": True, "desc": "文档切分"},
@@ -70,7 +71,6 @@ DEMOS = {
     # "8": {"script": "ch08/multi_agent_research.py", "mock": True, "desc": "多 Agent 协作"},
     # "9": {"script": "ch09/autonomous_planner.py", "mock": True, "desc": "自主任务规划"},
     # "10": {"script": "ch10/agent_service.py", "mock": False, "desc": "FastAPI 服务（需 uvicorn）"},
-    # "11": {"script": "ch11/knowledge_base_agent.py", "mock": False, "desc": "个人知识库 Agent"},
     # "12": {"script": "ch12/research_system.py", "mock": True, "desc": "多 Agent 调研系统"},
 
 }
