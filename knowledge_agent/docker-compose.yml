@@ -1,0 +1,41 @@
+# =============================================================================
+# Knowledge Agent 本地/容器编排
+# - qdrant: 向量数据库，持久化到 ./vector_db
+# - api: FastAPI/Uvicorn 服务，通过 http://qdrant:6333 访问 Qdrant
+# =============================================================================
+services:
+  qdrant:
+    image: qdrant/qdrant
+    container_name: knowledge-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./vector_db:/qdrant/storage
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: knowledge-agent-api
+    ports:
+      - "8000:8000"
+    environment:
+      # 容器内部访问 Qdrant，必须用服务名 qdrant
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      # 按你项目需要补充，如 OPENAI_API_KEY 等；建议通过 .env 注入
+    # 如果存在 .env 文件，可取消下面两行注释
+    # env_file:
+    #   - .env
+    volumes:
+      # 文档、日志、提示词挂载进容器，便于更新和持久化
+      - ./documents:/app/documents
+      - ./logs:/app/logs
+      - ./prompts:/app/prompts
+      # 注意：vector_db 只给 qdrant 服务挂载，API 不要直接写 vector_db
+    depends_on:
+      - qdrant
+    restart: unless-stopped

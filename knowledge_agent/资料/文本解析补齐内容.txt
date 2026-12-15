@@ -1,0 +1,205 @@
+对，目前还没实现“上传 → 解析 → 切分 → 向量入库”的完整链路。
+
+你现在 /upload 只做了三件事：
+
+检查扩展名；
+
+用 uuid 生成新文件名并保存到磁盘；
+
+返回上传成功。
+
+它没有读取文件内容、没有解析 PDF/DOCX/TXT/MD、没有切分、没有调用 save_chunks 写入 Qdrant。
+
+另外你 document_loader.py 目前也有缺口：
+
+parse_pdf 只支持 PDF；
+
+load_documents 只支持读取目录下的 .txt/.md；
+
+.docx 完全没有解析函数；
+
+缺少一个按文件后缀统一解析的函数。
+
+1. 先补齐 document_loader.py
+支持 .txt、.md、.pdf、.docx 的统一解析：
+
+python
+# 负责文档读取，文档解析，文本切分
+import os
+from pathlib import Path
+from typing import List
+from pypdf import PdfReader
+
+
+def parse_pdf(path: str) -> str:
+    file_path = Path(path)
+    if not file_path.exists():
+        raise FileNotFoundError(f"文件不存在: {path}")
+
+    reader = PdfReader(str(file_path))
+    pages = []
+    for page in reader.pages:
+        text = page.extract_text() or ""
+        pages.append(text)
+    return "\n".join(pages)
+
+
+def parse_docx(path: str) -> str:
+    """解析 .docx，需要 pip install python-docx"""
+    from docx import Document
+
+    doc = Document(path)
+    return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+
+
+def parse_text(path: str) -> str:
+    return Path(path).read_text(encoding="utf-8")
+
+
+def parse_document(path: str) -> str:
+    """按后缀统一解析文档内容"""
+    ext = Path(path).suffix.lower()
+
+    if ext == ".pdf":
+        return parse_pdf(path)
+    if ext == ".docx":
+        return parse_docx(path)
+    if ext in (".txt", ".md"):
+        return parse_text(path)
+
+    raise ValueError(f"不支持的文件类型: {ext}")
+
+
+def split_fixed(text: str, chunk_size: int = 80) -> List[str]:
+    chunks = []
+    for i in range(0, len(text), chunk_size):
+        chunk = text[i:i + chunk_size].strip()
+        if chunk:
+            chunks.append(chunk)
+    return chunks
+
+
+def split_txt(text: str, chunk_size: int = 200, overlap: int = 50) -> List[str]:
+    if overlap >= chunk_size:
+        raise ValueError(f"overlap({overlap}) 必须小于 chunk_size({chunk_size})")
+
+    chunks = []
+    start = 0
+    n = len(text)
+    while start < n:
+        end = min(start + chunk_size, n)
+        chunk = text[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        if end >= n:
+            break
+        start = end - overlap
+    return chunks
+
+
+def load_documents(path):
+    all_docs = []
+    for file_name in os.listdir(path):
+        file_path = os.path.join(path, file_name)
+        if not os.path.isfile(file_path):
+            continue
+        if not file_name.lower().endswith((".txt", ".md")):
+            continue
+        with open(file_path, "r", encoding="utf-8") as f:
+            all_docs.append(f.read())
+    return all_docs
+安装 docx 依赖：
+
+powershell
+pip install python-docx
+2. 修改 /upload：保存后立即解析、切分、入库
+python
+import os
+import uuid
+from fastapi import FastAPI, UploadFile, File, HTTPException
+
+from app.document_loader import parse_document, split_txt
+from app.vector_store import delete_by_source, save_chunks
+
+UPLOAD_DIR = "./documents"
+
+app = FastAPI()
+
+
+@app.post("/upload")
+async def upload_file(file: UploadFile = File(...)):
+    allowed_type = [".txt", ".pdf", ".md", ".docx"]
+
+    original_name = file.filename or ""
+    file_ext = os.path.splitext(original_name)[1].lower()
+
+    if file_ext not in allowed_type:
+        raise HTTPException(status_code=400, detail="文件类型不支持")
+
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+    # 用原文件名作为 source 更直观；也可以用 unique_name
+    # 如需避免同名覆盖，磁盘文件用 unique_name，向量 source 用 original_name
+    unique_name = f"{uuid.uuid4()}{file_ext}"
+    save_path = os.path.join(UPLOAD_DIR, unique_name)
+
+    try:
+        content = await file.read()
+        with open(save_path, "wb") as f:
+            f.write(content)
+
+        # 1. 解析文档
+        text = parse_document(save_path)
+
+        # 2. 切分
+        chunks = split_txt(text, chunk_size=200, overlap=50)
+
+        if not chunks:
+            return {
+                "status": "warning",
+                "file_name": unique_name,
+                "message": "文件已保存，但未解析出有效文本",
+                "chunks": 0,
+            }
+
+        # 3. 入库前删除同名旧文档索引（可选）
+        source = original_name or unique_name
+        delete_by_source(source)
+
+        # 4. 写入 Qdrant
+        save_chunks(chunks, source)
+
+        return {
+            "status": "success",
+            "file_name": unique_name,
+            "source": source,
+            "chunks": len(chunks),
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"文档处理失败: {e}")
+3. 需要注意的点
+source 用哪个名字
+
+用 original_name（如 rag.pdf）方便后续 delete_by_source('rag.pdf')。
+
+用 unique_name 则每次上传都是新文档，不会覆盖旧文档。
+
+建议：磁盘保存用 unique_name，向量库 source 用 original_name，同名上传即更新。
+
+.docx 需要依赖
+
+powershell
+pip install python-docx
+save_chunks 是同步调用
+当前在 async def 里直接调用 build_embedding 和 Qdrant 写入会阻塞事件循环。本地开发可以先这样；后续可改为：
+
+python
+from starlette.concurrency import run_in_threadpool
+await run_in_threadpool(save_chunks, chunks, source)
+上传后验证
+上传成功后调用：
+
+python
+get_collect_len()
+应能看到集合条数增加；再用 search_docs 查询新文档内容应能命中。

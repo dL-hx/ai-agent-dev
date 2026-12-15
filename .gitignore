@@ -10,3 +10,4 @@ wheels/
 .venv
 .env
 models/
+knowledge_agent/vector_db/
