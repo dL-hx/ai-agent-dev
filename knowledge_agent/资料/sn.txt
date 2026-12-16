@@ -1,3 +1,6 @@
+https://github.com/qdrant/qdrant/releases
+https://github.com/qdrant/qdrant-web-ui/releases
+
 知识库从黑盒生成---》可追踪生成
 
 不仅能回答问题，还能回答答案来源
@@ -17,3 +20,6 @@ cli命令行实现rag
 rag知识库agent api的基本模板
 
 upload上传：接口需要补充起来其他几种文件的上传方式；
+
+
+ RAG 问答后端的基本骨架；元数据不要全塞 Qdrant。?这一点如何考虑设计实现？

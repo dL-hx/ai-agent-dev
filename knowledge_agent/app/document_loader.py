@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from typing import List
 from pypdf import PdfReader
+from docx import Document
 
 def parse_pdf(path: str) -> str:
     file_path = Path(path)
@@ -18,6 +19,59 @@ def parse_pdf(path: str) -> str:
         text = page.extract_text() or ''
         pages.append(text)
     return '\n'.join(pages)
+
+
+def parse_txt(path: str) -> str:
+    file_path = Path(path)
+
+    if not file_path.exists():
+        raise FileNotFoundError(f'文件不存在: {path}')
+
+    with open(file_path, 'r', encoding='utf-8') as f:
+        return f.read()
+
+
+def parse_md(path: str) -> str:
+    # md 就是纯文本，直接按文本读取
+    return parse_txt(path)
+
+
+def parse_docx(path: str) -> str:
+    file_path = Path(path)
+
+    if not file_path.exists():
+        raise FileNotFoundError(f'文件不存在: {path}')
+
+    doc = Document(str(file_path))
+
+    texts = []
+    # 读取段落
+    for para in doc.paragraphs:
+        text = para.text.strip()
+        if text:
+            texts.append(text)
+    # 读取表格
+    for table in doc.tables:
+        for row in table.rows:
+            cells = []
+            for cell in row.cells:
+                cells.append(cell.text.strip())
+            if any(cells):
+                texts.append(' | '.join(cells))
+    return '\n'.join(texts)
+
+
+# 统一解析入口：按扩展名调用对应的解析函数
+def parse_document(path: str) -> str:
+    name = path.lower()
+    if name.endswith('.pdf'):
+        return parse_pdf(path)
+    if name.endswith('.docx'):
+        return parse_docx(path)
+    if name.endswith(('.txt', '.md')):
+        return parse_txt(path)
+    raise ValueError(f'不支持的文件类型: {path}')
+
 
 # 按固定长度切分, 无重叠
 def split_fixed(text: str, chunk_size: int = 80) -> List[str]:

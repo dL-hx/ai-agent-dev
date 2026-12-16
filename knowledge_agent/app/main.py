@@ -52,6 +52,18 @@ async def upload_file(file:UploadFile=File(...)):
     }
 
 
+class ParseRequest(BaseModel):
+    file_name: str          # /upload 返回的唯一文件名
+    chunk_size: int = 200   # 与 split_txt 默认值保持一致
+    overlap: int = 50
+
+
+@app.post('/documents/parse')
+def parse_document_api(req: ParseRequest):
+    """解析已上传的文档并切分（待实现：parse_document → split_txt → save_chunks）"""
+    pass
+
+
 class ChatRequest(BaseModel):
     question:str
     session_id: str
