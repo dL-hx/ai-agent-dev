@@ -15,19 +15,32 @@ load_dotenv()
 
 
 def get_client() -> OpenAI:
-    api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+    zhipu_key = os.getenv("ZHIPU_API_KEY")
+    dashscope_key = os.getenv("DASHSCOPE_API_KEY")
+    api_key = zhipu_key or dashscope_key
+
     if not api_key:
         raise SystemExit(
-            "缺少大模型密钥：请复制 .env.example 为 .env 并填入密钥后再运行。"
+            "缺少大模型密钥：请在 .env 中填入 ZHIPU_API_KEY 或 DASHSCOPE_API_KEY。"
         )
+
+    if zhipu_key:
+        base_url = os.getenv("ZHIPU_BASE_URL")
+    else:
+        base_url = (
+            os.getenv("DASHSCOPE_BASE_URL")
+        )
+
     return OpenAI(
         api_key=api_key,
-        base_url=os.getenv("DASHSCOPE_BASE_URL") or os.getenv("OPENAI_BASE_URL"),
+        base_url=base_url,
     )
 
 
 def get_model() -> str:
-    return os.getenv("DASHSCOPE_MODEL") or os.getenv("OPENAI_MODEL", "qwen-flash")
+    if os.getenv("ZHIPU_API_KEY"):
+        return os.getenv("ZHIPU_MODEL") or "glm-4.1-flash"
+    return os.getenv("DASHSCOPE_MODEL") or "qwen-flash"
 
 
 def chat(messages: list[dict], temperature: float = 0.3, **kwargs) -> str:

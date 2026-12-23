@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import chromadb
 from chromadb.api.types import Documents, Embeddings
 
-from ch05.document_parser import parse_txt, split_text
+from ch05.document_parser import parse_txt, split_txt
 from common.llm import chat
 
 _EMBED_DIM = 384
@@ -44,7 +44,7 @@ def build_knowledge_base(doc_path: str, collection_name: str = "rag_demo") -> ch
     )
 
     text = parse_txt(doc_path)
-    chunks = split_text(text, chunk_size=60, overlap=15)
+    chunks = split_txt(text, chunk_size=60, overlap=15)
     ids = [f"chunk_{i}" for i in range(len(chunks))]
     metadatas = [{"source": doc_path, "chunk_id": cid} for cid in ids]
 
